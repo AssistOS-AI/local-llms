@@ -78,7 +78,7 @@ for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
 }
 
 const startup = (async () => {
-    // The host reads LOCAL_LLM_DATA_DIR (default /data) and the other path overrides from the environment.
+    // The host reads LOCAL_LLM_DATA_DIR (default /root) and the other path overrides from the environment.
     controller = createAgentController();
     control = await startControlServer({
         socketPath,

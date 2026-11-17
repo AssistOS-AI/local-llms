@@ -1,6 +1,6 @@
 ---
 title: DS004-on-demand-runners
-summary: Runners installed after the image is built, from a lock shipped in the image or the agent's own CI-gated lock (Phase 3), a verified cache in /data and a runnable copy rebuilt in the container; a proprietary entry is never downloaded in CI.
+summary: Runners installed after the image is built, from a lock shipped in the image or the agent's own CI-gated lock (Phase 3), a verified cache in /root and a runnable copy rebuilt in the container; a proprietary entry is never downloaded in CI.
 ---
 
 # DS004 On-demand Runners
@@ -25,7 +25,7 @@ A `python` runner's files are wheels, source archives with `extract` (the direct
 
 | Part | Path | Lifetime |
 | --- | --- | --- |
-| Cache | `/data/runners/<id>/<version>/files/<name>`, and `installed.json`, the install record | Persists: the only part that survives the container |
+| Cache | `/root/runners/<id>/<version>/files/<name>`, and `installed.json`, the install record | Persists: the only part that survives the container |
 | Runnable copy | `/opt/runners/<id>/<version>/` in the container's own filesystem. The image creates `/opt/runners` owned by uid 1000. | The container's lifetime |
 
 ### Install
@@ -43,11 +43,11 @@ A `python` runner's files are wheels, source archives with `extract` (the direct
 
 ### Runnable copy
 
-Building the runnable copy is the engine's, at the end of an install and before the first launch in a container; its steps are in pworker DS004. In short, every cached file is copied into container-local staging and hashed as it is copied, any difference from the lock blocks the rebuild with `cache_changed`, the copy's directory is emptied, a `python` runner gets a virtual environment and exactly the locked wheels, an `archive` runner's archives are unpacked, the launch file (`check.executable`) is proven, and the marker is written last. A `.tar.zst` needs Node's `zlib.createZstdDecompress`, and the engine refuses it cleanly where that is missing. The inputs are this agent's host values (`src/agentHost.mjs`): the cache under `/data/runners`, the copy under `/opt/runners`, `uv` at `/usr/local/bin/uv`, Python at `/usr/bin/python3`, and the Linux platform's tar flags, which include `--touch` because setting a directory's time fails with `EPERM` on the container's fuse-overlayfs. The agent's lock must name each archive entry's launch file (below). Code changed in the runnable copy lasts only as long as the container, like code baked into the image; `ploinky restart` creates a new container, which rebuilds the copy from the verified cache.
+Building the runnable copy is the engine's, at the end of an install and before the first launch in a container; its steps are in pworker DS004. In short, every cached file is copied into container-local staging and hashed as it is copied, any difference from the lock blocks the rebuild with `cache_changed`, the copy's directory is emptied, a `python` runner gets a virtual environment and exactly the locked wheels, an `archive` runner's archives are unpacked, the launch file (`check.executable`) is proven, and the marker is written last. A `.tar.zst` needs Node's `zlib.createZstdDecompress`, and the engine refuses it cleanly where that is missing. The inputs are this agent's host values (`src/agentHost.mjs`): the cache under `/root/runners`, the copy under `/opt/runners`, `uv` at `/usr/local/bin/uv`, Python at `/usr/bin/python3`, and the Linux platform's tar flags, which include `--touch` because setting a directory's time fails with `EPERM` on the container's fuse-overlayfs. The agent's lock must name each archive entry's launch file (below). Code changed in the runnable copy lasts only as long as the container, like code baked into the image; `ploinky restart` creates a new container, which rebuilds the copy from the verified cache.
 
 ### LM Studio's runnable copy
 
-The lock's `lmstudio` entry is llmster 0.0.25-1 with its bundled CUDA 12 engine, one tarball from `llmster.lmstudio.ai` (1,105,623,572 bytes, sha256 `46778639…`, `strip: 0`), under LM Studio's Terms, marked proprietary. The copy is the unpacked tarball, with no post-install step: llmster runs from it directly, without LM Studio's `install.sh` or `bootstrap`. Its home is `home/` inside the copy. On its first start in a container, llmster moves its engines out of the copy into that home, so the two share one lifetime: a rebuild or an uninstall removes both, and nothing of LM Studio's lives in `/data` except the verified tarball in the cache. The LM Studio SDK the adapter loads through is not part of the copy: it is pinned in the image (`/opt/local-llm/lmstudio-sdk`).
+The lock's `lmstudio` entry is llmster 0.0.25-1 with its bundled CUDA 12 engine, one tarball from `llmster.lmstudio.ai` (1,105,623,572 bytes, sha256 `46778639…`, `strip: 0`), under LM Studio's Terms, marked proprietary. The copy is the unpacked tarball, with no post-install step: llmster runs from it directly, without LM Studio's `install.sh` or `bootstrap`. Its home is `home/` inside the copy. On its first start in a container, llmster moves its engines out of the copy into that home, so the two share one lifetime: a rebuild or an uninstall removes both, and nothing of LM Studio's lives in `/root` except the verified tarball in the cache. The LM Studio SDK the adapter loads through is not part of the copy: it is pinned in the image (`/opt/local-llm/lmstudio-sdk`).
 
 ### Uninstall
 
@@ -92,7 +92,7 @@ A proprietary entry is never downloaded in CI, because downloading it would acce
 
 #### Runnable copy isolation
 
-`/data` is a workspace bind that survives containers and that other processes with workspace access can write. Rebuilding into the container's own filesystem from a cache that is re-verified against the image's lock means that code changed on disk never outlives the container, the same guarantee code baked into the image has. The check and the build use the same bytes: each file is hashed while it is copied into container-local staging, and the build reads only that copy, so a writer that swaps a cached file after the check gains nothing.
+`/root` is a workspace bind that survives containers and that other processes with workspace access can write. Rebuilding into the container's own filesystem from a cache that is re-verified against the image's lock means that code changed on disk never outlives the container, the same guarantee code baked into the image has. The check and the build use the same bytes: each file is hashed while it is copied into container-local staging, and the build reads only that copy, so a writer that swaps a cached file after the check gains nothing.
 
 #### Pinned dependency closure
 

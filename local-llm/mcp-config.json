@@ -373,7 +373,7 @@
     {
       "name": "local_llm_runner_install",
       "title": "Install a runner",
-      "description": "Install an on-demand runner from the image's runner lock: download its pinned files into /data/runners, verify every sha256, and build the runnable copy offline. Returns at once; local_llm_overview shows progress. A runner whose licence needs acceptance (for example AGPL-3.0) requires acceptLicence; the acceptance is recorded with the caller and the time.",
+      "description": "Install an on-demand runner from the image's runner lock: download its pinned files into /root/runners, verify every sha256, and build the runnable copy offline. Returns at once; local_llm_overview shows progress. A runner whose licence needs acceptance (for example AGPL-3.0) requires acceptLicence; the acceptance is recorded with the caller and the time.",
       "command": "node",
       "args": [
         "/code/tools/local_llm_tool.mjs"

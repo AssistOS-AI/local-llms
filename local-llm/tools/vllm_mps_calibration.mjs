@@ -199,7 +199,7 @@ function diskFacts(fsApi, statfs, target) {
 
 export async function prerequisiteReport({
     pins = null, env = process.env, arch = process.arch, fsApi = fs, statfs = (target) => fs.statfsSync(target), run = runBounded,
-    imageLockFile = HOST.imageRunnerLockFile, agentLockFile = undefined, dataDir = '/data', runRoot = RUN_ROOT,
+    imageLockFile = HOST.imageRunnerLockFile, agentLockFile = undefined, dataDir = HOST.dataDir, runRoot = RUN_ROOT,
     readGpuImpl = readGpu, catalog = null, uv = UV, python = PYTHON,
 } = {}) {
     const blockers = [];
@@ -276,7 +276,7 @@ export async function prerequisiteReport({
     const missingTools = Object.entries({ [uv]: facts.tools.uv, '/usr/bin/gcc': facts.tools.gcc, 'Python.h': facts.tools.pythonHeaders }).filter(([, ok]) => !ok).map(([name]) => name);
     if (missingTools.length) block('toolchain_missing', `The image lacks what installing and running vLLM needs: ${missingTools.join(', ')}.`, { missing: missingTools });
 
-    // Free disk: the verified cache and the model under /data, the runnable copy under /opt/runners.
+    // Free disk: the verified cache and the model under /root, the runnable copy under /opt/runners.
     if (entry) {
         const models = catalog || safeCatalog();
         const model = models?.find((value) => value.id === MODEL_ID);
@@ -623,7 +623,7 @@ export async function calibrationReport({
     const memory = readMemoryImpl();
     const admission = admitVllm({ model, source, params, gpu, memory, disk: { freeBytes: Number.MAX_SAFE_INTEGER, totalBytes: Number.MAX_SAFE_INTEGER }, remainingDownloadBytes: 0 });
     const utilization = admission.estimate?.gpuMemoryUtilization;
-    const snapshotPath = `/data/models/hf/${source.repo}/${source.commit}`;
+    const snapshotPath = path.join(HOST.dataDir, 'models', 'hf', source.repo, source.commit);
     // Production's launch builder over the admitted utilization. When admission does not
     // fit the share there is no valid launch: that is evidence (no argv), never an exception.
     let launch = null;

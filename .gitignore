@@ -1,15 +1,7 @@
-# >>> ploinky default-skills >>>
-.claude
-.agents/skills/achilles_specs/
-.agents/skills/antropic_skill_build/
-.agents/skills/article_build/
-.agents/skills/cskill_build/
-.agents/skills/dgskill_build/
-.agents/skills/gamp_specs/
-.agents/skills/oskill_build/
-.agents/skills/review_specs/
-# <<< ploinky default-skills <<<
 
+.idea
+.agents
+.claude
 # Runtime state (generated, not tracked)
 .ploinky/data/
 .ploinky/logs/
@@ -23,13 +15,4 @@ __pycache__/
 *.pyc
 .venv/
 
-# Agent skills linked from the workspace skills hub (DocumentationSkills); not versioned here
-/.agents/skills/achilles-specs
-/.agents/skills/article-build
-/.agents/skills/detect-main-behaviors
-/.agents/skills/gamp-specs
-/.agents/skills/node-coding-style
-/.agents/skills/review-specs
-/.agents/skills/unslop
-/.agents/skills/web-design
 .DS_Store

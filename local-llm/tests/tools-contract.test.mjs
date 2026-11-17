@@ -68,7 +68,7 @@ test('the manifest declares GPU access and its own shared memory, nothing else, 
     assert.deepEqual(manifest.containerSecurity, { gpu: true, shmSize: '8g' });
     assert.equal(manifest.llmRuntime, undefined);
     assert.equal(manifest.routerAccess.agentPorts, false);
-    assert.deepEqual(manifest.volumes, { '.data/local-llm': '/data' });
+    assert.equal(manifest.volumes, undefined);
     assert.equal(manifest.agent, 'exec node /code/src/main.mjs');
     assert.deepEqual(manifest.readiness, { protocol: 'mcp' });
     assert.equal(manifest.endpoints.chatCompletions.cwd, '/code');

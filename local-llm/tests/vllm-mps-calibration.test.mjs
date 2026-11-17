@@ -145,7 +145,7 @@ function prerequisiteWorld(t, { lock = lockDocument(), python = '3 13 /usr/inclu
         ...real,
         accessSync: (file, mode) => { if (/\/uv$|\/gcc$|Python\.h$/.test(String(file))) { if (tools) return undefined; throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); } return real.accessSync(file, mode); },
         existsSync: (file) => (String(file) === '/opt/runners' ? true : real.existsSync(file)),
-        statSync: (file) => (/^\/(?:data|opt\/runners)$/.test(String(file)) ? { dev: typeof dev === 'function' ? dev(file) : dev } : real.statSync(file)),
+        statSync: (file) => (/^\/(?:root|opt\/runners)$/.test(String(file)) ? { dev: typeof dev === 'function' ? dev(file) : dev } : real.statSync(file)),
     };
     const statfs = (target) => ({ bavail: Math.floor((typeof free === 'function' ? free(target) : free) / 4096), bsize: 4096, blocks: Math.floor(1000 * GIB / 4096) });
     const run = async (file, args) => (python === null ? { ok: false, status: 1, stdout: '', stderr: 'not found', error: 'ENOENT' } : { ok: true, status: 0, stdout: `${python}\n`, stderr: '', error: null });
@@ -204,7 +204,7 @@ test('CAL.prerequisites-block-each-missing-requirement-with-its-evidence', async
         ['a unified-memory GPU', { gpu: { ...RTX, memoryModel: 'unified' } }, 'memory_model'],
         ['no uv, compiler or Python headers', { tools: false }, 'toolchain_missing'],
         ['too little disk on one filesystem', { free: 5 * GIB }, 'insufficient_disk'],
-        ['too little disk on two filesystems', { free: (target) => (target === '/data' ? 400 * GIB : 5 * GIB), dev: (target) => (target === '/data' ? '1' : '2') }, 'insufficient_disk'],
+        ['too little disk on two filesystems', { free: (target) => (target === '/root' ? 400 * GIB : 5 * GIB), dev: (target) => (target === '/root' ? '1' : '2') }, 'insufficient_disk'],
         ['a licence that needs acceptance', { lock: lockDocument({ requiresAcceptance: true }) }, 'licence_acceptance_required'],
         ['no pins at all', { pins: null }, 'pins_missing'],
         ['a different pinned version', { pins: { ...PINS, version: '0.29.0' } }, 'pin_mismatch'],
@@ -267,7 +267,7 @@ test('CAL.calibration-runs-bounded-queries-under-both-limits-compares-with-nvml-
     // The final argv is the adapter's buildLaunch with the admitted utilization, and no secret.
     const model = loadSeedCatalog().find((entry) => entry.id === 'qwen3-4b-awq');
     const expected = vllmRunner.buildLaunch({
-        runnerDir: path.join(root, 'vllm', '0.30.0'), artifactPath: `/data/models/hf/${model.sources.hf.repo}/${model.sources.hf.commit}`, params: vllmRunner.normalizeParams({}, { model, profile: 'dedicated' }),
+        runnerDir: path.join(root, 'vllm', '0.30.0'), artifactPath: `/root/models/hf/${model.sources.hf.repo}/${model.sources.hf.commit}`, params: vllmRunner.normalizeParams({}, { model, profile: 'dedicated' }),
         port: 18082, apiKey: 'k'.repeat(43), model, gpuMemoryUtilization: 0.81, cacheDir: path.join(root, '.cache', 'vllm'), profile: 'dedicated',
     });
     assert.deepEqual(evidence.argv.args, expected.args); assert.equal(evidence.argv.command, expected.command);

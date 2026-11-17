@@ -52,7 +52,7 @@ function commandPath(value, env) {
 /** The host of the local-llm container, with the environment's overrides. */
 export function agentHost(env = process.env) {
     return defineHost({
-        dataDir: env.LOCAL_LLM_DATA_DIR ? overridePath(env.LOCAL_LLM_DATA_DIR) : '/data',
+        dataDir: env.LOCAL_LLM_DATA_DIR ? overridePath(env.LOCAL_LLM_DATA_DIR) : '/root',
         runRoot: env.LOCAL_LLM_RUN_ROOT ? overridePath(env.LOCAL_LLM_RUN_ROOT) : '/opt/runners',
         sharedModelsRoot: env.LOCAL_LLM_SHARED_MODELS ? overridePath(env.LOCAL_LLM_SHARED_MODELS) : '/shared/models',
         imageContractFile: '/opt/local-llm/source.contract',

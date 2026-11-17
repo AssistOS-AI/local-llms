@@ -15,7 +15,7 @@ test('the defaults are the paths the image has always had', () => {
     const host = agentHost({});
     // deployments.mjs:147 (data), :185 and :227 (run root), :225 (shared models), :74 (image contract), runnerLock.mjs:43 (image lock),
     // hardware.mjs:24 (nvidia-smi), deployments.mjs:151 (Hugging Face).
-    assert.equal(host.dataDir, '/data');
+    assert.equal(host.dataDir, '/root');
     assert.equal(host.runRoot, '/opt/runners');
     assert.equal(host.sharedModelsRoot, '/shared/models');
     assert.equal(host.imageContractFile, '/opt/local-llm/source.contract');

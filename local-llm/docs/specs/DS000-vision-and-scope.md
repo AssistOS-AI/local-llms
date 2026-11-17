@@ -24,7 +24,7 @@ What disappears with them:
 | CPU-only chat models | the ten role agents, each an Ollama or llama.cpp model on the CPU in the shared image | local-llm's `cpu` profile (DS005): models run on the CPU automatically when no NVIDIA GPU is usable, any GGUF model that fits the machine's memory; no role agent is recreated |
 | Model and profile management | `local-llms-manager`'s registration, startup-script and profile tools | local-llm's own catalog, registry and tools (DS001, DS002) |
 
-A workspace that enabled a legacy agent loses it at its next repository update: Ploinky can no longer find the agent's manifest. No stored data is deleted by this: models the legacy agents downloaded stay under the workspace's `.ploinky/data/local-llms/`, and local-llm's own models and state under its `/data` are untouched. The `assistos/local-llms` image is no longer built from this repository; already published tags are not removed.
+A workspace that enabled a legacy agent loses it at its next repository update: Ploinky can no longer find the agent's manifest. No stored data is deleted by this: models the legacy agents downloaded stay under the workspace's `.ploinky/data/local-llms/`, and local-llm's own models and state under its `/root` are untouched. The `assistos/local-llms` image is no longer built from this repository; already published tags are not removed.
 
 ### The engine and the agent
 

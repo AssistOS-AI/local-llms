@@ -17,12 +17,12 @@ The engine reads no path from the environment and has no default location for a 
 
 | Engine term | In this agent |
 | --- | --- |
-| `dataDir` | `/data`, on the host `<workspace>/.data/local-llm`; `LOCAL_LLM_DATA_DIR` overrides it. State, weights, the runners' cache, logs and the runners' `HOME` live under it. |
+| `dataDir` | `/root`, on the host `<workspace>/.data/agents/local-llm`; `LOCAL_LLM_DATA_DIR` overrides it. State, weights, the runners' cache, logs and the runners' `HOME` live under it. |
 | `runRoot` | `/opt/runners`, in the container's own filesystem; `LOCAL_LLM_RUN_ROOT` overrides it (DS004). |
-| `sharedModelsRoot` | `/shared/models`, on the host `<workspace>/.data/shared/models`; `LOCAL_LLM_SHARED_MODELS` overrides it for tests. |
+| `sharedModelsRoot` | `/shared/models`, on the host `<workspace>/.data/agents/shared/models`; `LOCAL_LLM_SHARED_MODELS` overrides it for tests. |
 | `seedCatalogFile` | `catalog/models.json` in this repository, from `agentSeedCatalogFile()`; `LOCAL_LLM_CATALOG_FILE` replaces it with the operator's catalog. |
 | `hfBaseUrl` | `https://huggingface.co`; `LOCAL_LLM_HF_BASE_URL` overrides it for tests. |
-| State file | `/data/state/controller.json`, written atomically. |
+| State file | `/root/state/controller.json`, written atomically. |
 | `HF_TOKEN` | Set in the agent profile (`ploinky var HF_TOKEN <token>`, then a restart); the engine sends it as a Bearer header to the Hugging Face origin only and never logs it. |
 | Controller operations | The tools of DS001: `local_llm_run` is `run`, `local_llm_status` is `status`, `local_llm_overview` is `overview`, `local_llm_stop` is `stop`, `local_llm_download_cancel` is `cancelDownload`, `local_llm_weights_delete` is `deleteWeights`, `local_llm_model_add`, `_update` and `_remove` are `addModel`, `updateModel` and `removeModel`, `local_llm_model_lookup` is `lookupModel`, and `local_llm_runner_install` and `_uninstall` are `installRunner` and `uninstallRunner`. |
 
@@ -34,7 +34,7 @@ The seed catalog is the agent's own data: `catalog/models.json`, schema `local-l
 
 ### Files already in the workspace
 
-`/shared` is mounted read-write into every agent of the workspace, so the engine treats `sharedModelsRoot` as untrusted input and uses a candidate only through a verified private copy (pworker DS002). Two paths are specific to this agent's layout. An operator who wants the zero-copy adoption hard-links a retained file on the host into the canonical path of the agent's store: for GGUF, and for each shard of a split GGUF, `<workspace>/.data/local-llm/models/gguf/<owner>/<repo>/<commit>/<file>` (`<file>` is the file's whole path in the repository), and for a Hugging Face snapshot file `<workspace>/.data/local-llm/models/hf/<owner>/<repo>/<commit>/<file>`. The operator must not link a file that also stays under `.data/shared`: every agent could then write to it. The deployment log warns when an adopted file has other links.
+`/shared` is mounted read-write into every agent of the workspace, so the engine treats `sharedModelsRoot` as untrusted input and uses a candidate only through a verified private copy (pworker DS002). Two paths are specific to this agent's layout. An operator who wants the zero-copy adoption hard-links a retained file on the host into the canonical path of the agent's store: for GGUF, and for each shard of a split GGUF, `<workspace>/.data/agents/local-llm/models/gguf/<owner>/<repo>/<commit>/<file>` (`<file>` is the file's whole path in the repository), and for a Hugging Face snapshot file `<workspace>/.data/agents/local-llm/models/hf/<owner>/<repo>/<commit>/<file>`. The operator must not link a file that also stays under `.data/agents/shared`: every agent could then write to it. The deployment log warns when an adopted file has other links.
 
 ### Catalog export for older agents
 

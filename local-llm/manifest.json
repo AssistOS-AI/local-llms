@@ -7,9 +7,6 @@
   "readiness": {
     "protocol": "mcp"
   },
-  "volumes": {
-    ".data/local-llm": "/data"
-  },
   "containerSecurity": {
     "gpu": true,
     "shmSize": "8g"
