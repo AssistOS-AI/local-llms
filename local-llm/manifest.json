@@ -67,6 +67,9 @@
           "required": false
         }
       }
-    }
+    },
+    "dev": {},
+    "qa": {},
+    "prod": {}
   }
 }
